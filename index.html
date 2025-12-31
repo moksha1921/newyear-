@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Happy New Year Sannihitha! 🌸</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,700&family=Montserrat:wght@300;400;600&display=swap" rel="stylesheet">
+
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+<style>
+:root {
+  --soft-pink: #ffc0cb;
+  --sakura-pink: #ffd1dc;
+  --white-glow: #ffffff;
+  --bg-dark: #0d0d0d;
+}
+
+html, body {
+  margin: 0; padding: 0; height: 100%;
+  font-family: 'Montserrat', sans-serif; /* Body Font */
+  overflow: hidden;
+  background: var(--bg-dark);
+}
+
+.star {
+  position: fixed; width: 2px; height: 2px;
+  background: var(--soft-pink); border-radius: 50%;
+  opacity: 0.4; pointer-events: none;
+}
+
+.screen {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  transition: 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+  z-index: 10; padding: 20px; text-align: center;
+}
+.hidden { opacity: 0; pointer-events: none; transform: scale(1.1); }
+
+h2.frame-heading {
+  font-family: 'Playfair Display', serif; /* Heading Font */
+  color: var(--soft-pink); margin-bottom: 30px; font-weight: 700;
+  letter-spacing: 1px; max-width: 80%; text-shadow: 0 0 5px rgba(255,192,203,0.5);
+}
+
+/* --- STAGE 1: TIMER --- */
+.timer-box {
+  width: 180px; height: 180px; background: rgba(255, 255, 255, 0.03);
+  border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  cursor: pointer; position: relative; border: 1px solid rgba(255,192,203,0.2);
+}
+svg { transform: rotate(-90deg); }
+#progress-bar { 
+  stroke: var(--soft-pink); stroke-width: 6; 
+  stroke-dasharray: 502; 
+  stroke-dashoffset: 502; /* Fixed: Added initial offset for animation to work */
+  transition: 2.5s linear; 
+  filter: drop-shadow(0 0 10px var(--soft-pink));
+}
+.timer-box span { position: absolute; color: white; font-weight: bold; letter-spacing: 2px; font-size: 0.8rem; }
+
+/* --- STAGE 2: BESTIE CARDS --- */
+.search-container { position: relative; width: 350px; height: 350px; display: flex; justify-content: center; align-items: center; }
+.gift-img { 
+    width: 170px; border-radius: 25px; 
+    box-shadow: 0 0 30px var(--soft-pink); 
+    cursor: pointer; border: 1px solid rgba(255,255,255,0.1);
+}
+
+.wish-card {
+  position: absolute; width: 280px; height: 150px;
+  background: rgba(255, 255, 255, 0.05); backdrop-filter: blur(15px);
+  border: 1px solid rgba(255, 192, 203, 0.3); border-radius: 20px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.2rem; color: #fff; cursor: pointer; transition: 0.5s;
+}
+.wish-card:hover { border-color: var(--white-glow); box-shadow: 0 0 25px var(--soft-pink); }
+.wish-card.exit { transform: scale(0); opacity: 0; }
+
+/* --- STAGE 3: PHOTO STACK --- */
+.stack { position: relative; width: 300px; height: 420px; }
+.img-card {
+  position: absolute; inset: 0; background: #000;
+  border-radius: 15px; padding: 10px; border: 1px solid #222;
+  cursor: pointer; transition: 0.6s ease;
+}
+.img-card img { width: 100%; height: 100%; object-fit: cover; border-radius: 10px; }
+.img-card.swipe { transform: translate(-150%, -20%) rotate(-20deg); opacity: 0; pointer-events: none; }
+
+/* --- TRANSITION --- */
+#transition-line { display: none; z-index: 100; }
+#transition-line h2 { font-family: 'Playfair Display', serif; color: var(--soft-pink); font-size: 1.8rem; font-style: italic; }
+
+/* --- STAGE 4: FINAL --- */
+#final { background: var(--bg-dark); display: none; }
+
+@keyframes softGlow {
+  from { text-shadow: 0 0 10px var(--soft-pink), 0 0 20px var(--soft-pink); }
+  to { text-shadow: 0 0 20px var(--soft-pink), 0 0 40px #fff; }
+}
+
+.letter h1 { 
+  font-family: 'Playfair Display', serif;
+  font-size: 2.5rem; 
+  color: var(--soft-pink); 
+  animation: softGlow 2s ease-in-out infinite alternate;
+}
+.letter p { 
+  font-family: 'Montserrat', sans-serif;
+  color: #fce4ec; 
+  font-size: 1.1rem; 
+  max-width: 500px; 
+  margin-top: 20px;
+  line-height: 1.8;
+  font-weight: 300;
+}
+</style>
+</head>
+<body>
+
+<div id="stage1" class="screen">
+  <h2 class="frame-heading">sowmya gadu Ready for a 2026 surprise? <br>Just tap start! 🌸</h2>
+  <div class="timer-box" onclick="runTimer()">
+    <svg width="180" height="180"><circle cx="90" cy="90" r="80" stroke="#1a1a1a" fill="none"/><circle id="progress-bar" cx="90" cy="90" r="80" fill="none"/></svg>
+    <span id="btnText">OPEN IT</span>
+  </div>
+</div>
+
+<div id="stage2" class="screen hidden">
+  <h2 class="frame-heading">Our friendship goals for next year... swipe them away! 🥺</h2>
+  <div class="search-container">
+    <img src="gift.webp" class="gift-img" id="mainGift" onclick="openGift()">
+    <div class="wish" style="top: -10%; left: 10%;">👯‍♀️ More Travel</div>
+    <div class="wish" style="top: 15%; left: 5%;">🍕 Endless Food Dates</div>
+    <div class="wish" style="top: 70%; left: 5%;">🍦 Pure Happiness</div>
+    <div class="wish" style="top: 45%; left: 15%;">✨ Always Together</div>
+  </div>
+</div>
+
+<div id="stage3" class="screen hidden">
+  <h2 class="frame-heading">The Best Memories</h2>
+  <div class="stack">
+    <div id="pic3" class="img-card" style="transform: rotate(-8deg); z-index: 1; display: none;"><img src="pic3.jpeg"></div>
+    <div id="pic2" class="img-card" style="transform: rotate(6deg); z-index: 2;"><img src="pic2.jpeg"></div>
+    <div id="pic1" class="img-card" style="transform: rotate(-3deg); z-index: 3;"><img src="pic1.jpeg"></div>
+  </div>
+</div>
+
+<div id="transition-line" class="screen">
+  <h2>"To my person... next year is going to be iconic."</h2>
+</div>
+
+<div id="final" class="screen">
+  <div class="letter">
+    <h1>HAPPY 2026, BESTIE! 🌸</h1>
+    <p>Sowmya, thank you for being the person I can always count on. May your 2026 be filled with as much laughter as we share every single day. Let's make more chaotic memories❤️. Thank you for being beside me all through the years 2025.</p>
+    <br>
+    <h1 style="font-size: 1.8rem;">You're The Best! 💖</h1>
+    <p style="font-weight: 600; font-size: 1.4rem; color: var(--soft-pink); margin-top: 20px;">Best Friends Forever ❤️</p>
+  </div>
+</div>
+
+<script>
+for (let i = 0; i < 60; i++) {
+  let star = document.createElement('div');
+  star.className = 'star';
+  star.style.top = Math.random() * 100 + 'vh';
+  star.style.left = Math.random() * 100 + 'vw';
+  document.body.appendChild(star);
+}
+
+function bigSplash() {
+  confetti({
+    particleCount: 200,
+    spread: 100,
+    startVelocity: 50,
+    origin: { y: 0.6 },
+    colors: ['#ffc0cb', '#ffffff', '#ffd1dc', '#ffb6c1'],
+    gravity: 0.8,
+    ticks: 300
+  });
+}
+
+function runTimer() {
+  document.getElementById('progress-bar').style.strokeDashoffset = 0;
+  setTimeout(() => {
+    document.getElementById('stage1').classList.add('hidden');
+    document.getElementById('stage2').classList.remove('hidden');
+  }, 2600);
+}
+
+let wishesRemoved = 0;
+const wishesArr = document.querySelectorAll('.wish');
+wishesArr.forEach((w, i) => {
+  w.className = 'wish-card';
+  w.style.zIndex = 50 - i;
+  w.onclick = (e) => { e.stopPropagation(); w.classList.add('exit'); wishesRemoved++; };
+});
+
+function openGift() {
+  if (wishesRemoved < wishesArr.length) return alert("Swipe the goals first, sowmya 🌸");
+  bigSplash();
+  setTimeout(() => {
+    document.getElementById('stage2').classList.add('hidden');
+    document.getElementById('stage3').classList.remove('hidden');
+  }, 600);
+}
+
+let photosSwiped = 0;
+const cards = [document.getElementById('pic1'), document.getElementById('pic2'), document.getElementById('pic3')];
+
+cards.forEach((card) => {
+  card.onclick = () => {
+    card.classList.add('swipe');
+    photosSwiped++;
+
+    if (photosSwiped === 2) {
+      setTimeout(() => {
+        document.getElementById('stage3').classList.add('hidden');
+        document.getElementById('transition-line').style.display = 'flex';
+        setTimeout(() => {
+          document.getElementById('transition-line').style.display = 'none';
+          document.getElementById('pic3').style.display = 'block';
+          document.getElementById('stage3').classList.remove('hidden');
+        }, 2500);
+      }, 600);
+    }
+
+    if (photosSwiped === 3) {
+      setTimeout(() => {
+        document.getElementById('stage3').classList.add('hidden');
+        bigSplash(); 
+        document.getElementById('final').style.display = 'flex';
+      }, 700);
+    }
+  };
+});
+</script>
+</body>
+</html>
